@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AutomatizAI – Guía para principiantes</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap');
+  * { margin:0; padding:0; box-sizing:border-box; }
+  :root {
+    --bg:#0d0d0d; --surface:#161616; --surface2:#1e1e1e; --border:#2a2a2a;
+    --accent:#e8ff47; --accent2:#ff6b35; --accent3:#47b8ff;
+    --text:#f0f0f0; --muted:#888;
+  }
+  body { font-family:'DM Sans',sans-serif; background:var(--bg); color:var(--text); min-height:100vh; overflow-x:hidden; }
+  nav {
+    position:sticky; top:0; z-index:100; background:rgba(13,13,13,0.95); backdrop-filter:blur(12px);
+    border-bottom:1px solid var(--border); padding:0 1.5rem;
+    display:flex; align-items:center; gap:0; overflow-x:auto; scrollbar-width:none;
+  }
+  nav::-webkit-scrollbar { display:none; }
+  .nav-logo {
+    font-family:'Syne',sans-serif; font-weight:800; font-size:.95rem; color:var(--accent);
+    white-space:nowrap; padding:1rem 1.2rem 1rem 0; border-right:1px solid var(--border);
+    margin-right:.8rem; letter-spacing:-.02em;
+  }
+  .nav-btn {
+    background:none; border:none; color:var(--muted); font-family:'DM Sans',sans-serif;
+    font-size:.78rem; padding:.45rem .75rem; cursor:pointer; white-space:nowrap;
+    border-radius:6px; transition:all .2s; letter-spacing:.02em;
+  }
+  .nav-btn:hover,.nav-btn.active { color:var(--text); background:var(--surface2); }
+  .nav-btn.active { color:var(--accent); }
+  .section { display:none; padding:2.5rem 1.5rem; max-width:820px; margin:0 auto; animation:fadeUp .35s ease; }
+  .section.active { display:block; }
+  @keyframes fadeUp { from{opacity:0;transform:translateY(14px)} to{opacity:1;transform:translateY(0)} }
+  h2 { font-family:'Syne',sans-serif; font-size:1.65rem; font-weight:700; letter-spacing:-.03em; margin-bottom:.4rem; }
+  .section-desc { color:var(--muted); font-size:.93rem; margin-bottom:1.8rem; line-height:1.65; }
+  .card { background:var(--surface); border:1px solid var(--border); border-radius:12px; padding:1.4rem; margin-bottom:.9rem; }
+  .card:hover { border-color:#3a3a3a; }
+  .card-header { display:flex; align-items:flex-start; gap:.9rem; margin-bottom:.7rem; }
+  .card-icon { width:34px; height:34px; border-radius:8px; display:flex; align-items:center; justify-content:center; font-size:1rem; flex-shrink:0; }
+  .iy { background:rgba(232,255,71,.1); } .io { background:rgba(255,107,53,.1); } .ib { background:rgba(71,184,255,.1); } .ig { background:rgba(71,255,150,.1); } .ip { background:rgba(180,71,255,.1); }
+  .card-title { font-family:'Syne',sans-serif; font-weight:700; font-size:.97rem; margin-bottom:.15rem; }
+  .card-subtitle { font-size:.78rem; color:var(--muted); }
+  .card-body { font-size:.88rem; color:#bbb; line-height:1.65; }
+  .ex { background:var(--surface2); border-left:3px solid var(--accent); border-radius:0 8px 8px 0; padding:.9rem 1.1rem; margin-top:.75rem; font-size:.86rem; }
+  .ex .lbl { font-size:.66rem; font-weight:700; letter-spacing:.1em; text-transform:uppercase; color:var(--accent); margin-bottom:.35rem; }
+  .ex p { color:#ccc; line-height:1.6; }
+  .ex.or { border-left-color:var(--accent2); } .ex.or .lbl { color:var(--accent2); }
+  .ex.bl { border-left-color:var(--accent3); } .ex.bl .lbl { color:var(--accent3); }
+  .prompt {
+    background:#111; border:1px solid #2a2a2a; border-radius:10px;
+    padding:1.1rem 1.3rem; margin-top:.75rem;
+    font-family:'Courier New',monospace; font-size:.82rem; color:#a8e6a3; line-height:1.7;
+    white-space:pre-wrap; position:relative;
+  }
+  .prompt::before {
+    content:'PROMPT EJEMPLO'; position:absolute; top:-9px; left:12px;
+    background:var(--bg); padding:0 6px; font-size:.6rem; letter-spacing:.1em;
+    color:var(--muted); font-family:'DM Sans',sans-serif;
+  }
+  .step { display:flex; gap:1.1rem; margin-bottom:1.4rem; align-items:flex-start; }
+  .step-num { width:30px; height:30px; background:var(--accent); color:#000; font-family:'Syne',sans-serif; font-weight:800; font-size:.88rem; border-radius:8px; display:flex; align-items:center; justify-content:center; flex-shrink:0; margin-top:2px; }
+  .step-content h3 { font-family:'Syne',sans-serif; font-size:.97rem; font-weight:700; margin-bottom:.35rem; }
+  .step-content p { font-size:.88rem; color:#bbb; line-height:1.65; }
+  .tool-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(220px,1fr)); gap:.9rem; margin-top:.9rem; }
+  .tool-card { background:var(--surface); border:1px solid var(--border); border-radius:10px; padding:1.1rem; transition:all .2s; }
+  .tool-card:hover { border-color:var(--accent); transform:translateY(-2px); }
+  .tool-name { font-family:'Syne',sans-serif; font-weight:700; font-size:.93rem; margin-bottom:.25rem; }
+  .tool-type { font-size:.7rem; color:var(--muted); text-transform:uppercase; letter-spacing:.08em; margin-bottom:.5rem; }
+  .tool-desc { font-size:.83rem; color:#aaa; line-height:1.55; }
+  .flow-row { display:flex; align-items:center; gap:.45rem; margin:.9rem 0; flex-wrap:wrap; }
+  .fn { background:var(--surface2); border:1px solid var(--border); border-radius:7px; padding:.42rem .85rem; font-size:.8rem; font-weight:500; white-space:nowrap; }
+  .fn.tr { border-color:var(--accent); color:var(--accent); }
+  .fn.ac { border-color:var(--accent3); color:var(--accent3); }
+  .fn.ou { border-color:var(--accent2); color:var(--accent2); }
+  .fa { color:var(--muted); font-size:1rem; }
+  .divider { border:none; border-top:1px solid var(--border); margin:1.8rem 0; }
+  .pills { display:flex; flex-wrap:wrap; gap:.45rem; margin-top:.75rem; }
+  .pill { background:var(--surface2); border:1px solid var(--border); border-radius:100px; padding:.22rem .7rem; font-size:.76rem; color:var(--muted); }
+  .hl { color:var(--accent); font-weight:600; } .hl2 { color:var(--accent2); font-weight:600; } .hl3 { color:var(--accent3); font-weight:600; }
+  .chk { list-style:none; margin-top:.4rem; }
+  .chk li { display:flex; gap:.55rem; font-size:.88rem; color:#bbb; margin-bottom:.45rem; line-height:1.5; }
+  .chk li::before { content:'✓'; color:var(--accent); font-weight:700; flex-shrink:0; }
+  .stats-row { display:flex; gap:2.5rem; margin:1.8rem 0; flex-wrap:wrap; }
+  .big-stat { font-family:'Syne',sans-serif; font-size:2.8rem; font-weight:800; color:var(--accent); line-height:1; }
+  .stat-label { font-size:.82rem; color:var(--muted); margin-top:.25rem; }
+  .sec-label { font-family:'Syne',sans-serif; font-weight:700; margin-bottom:.8rem; font-size:1rem; }
+</style>
+</head>
+<body>
+<nav>
+  <div class="nav-logo">AutomatizAI</div>
+  <button class="nav-btn active" onclick="show('intro',this)">Intro</button>
+  <button class="nav-btn" onclick="show('debatir',this)">Debatir el Problema</button>
+  <button class="nav-btn" onclick="show('herramientas',this)">Herramientas</button>
+  <button class="nav-btn" onclick="show('n8n',this)">n8n</button>
+  <button class="nav-btn" onclick="show('flujos',this)">Flujos Reales</button>
+  <button class="nav-btn" onclick="show('pasos',this)">Primeros Pasos</button>
+</nav>
+
+<!-- INTRO -->
+<div id="intro" class="section active">
+  <div style="margin-bottom:1.8rem">
+    <div style="display:inline-block;background:var(--accent);color:#000;font-family:'Syne',sans-serif;font-size:.68rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;padding:.28rem .75rem;border-radius:100px;margin-bottom:1.2rem">Guía para principiantes</div>
+    <h2>Automatizá tu trabajo <span class="hl">con IA</span></h2>
+    <p class="section-desc">Para alguien que nunca usó inteligencia artificial ni automatización. No necesitás saber programar. Solo necesitás entender tu problema y saber hacer preguntas.</p>
+  </div>
+  <div class="stats-row">
+    <div><div class="big-stat">80%</div><div class="stat-label">de tareas repetitivas<br>se pueden automatizar</div></div>
+    <div><div class="big-stat">0</div><div class="stat-label">líneas de código<br>necesarias para empezar</div></div>
+    <div><div class="big-stat">2h</div><div class="stat-label">puede tomar armar<br>tu primera automatización</div></div>
+  </div>
+  <hr class="divider">
+  <div class="card">
+    <div class="card-header"><div class="card-icon iy">💡</div><div><div class="card-title">¿Qué es automatizar?</div><div class="card-subtitle">El concepto básico</div></div></div>
+    <div class="card-body">Automatizar es hacer que una computadora haga algo <span class="hl">por vos</span>, de forma automática, sin que tengas que estar ahí. La IA te ayuda a <em>diseñar</em> esa automatización y a entender qué herramientas usar.</div>
+    <div class="ex"><div class="lbl">Ejemplo cotidiano</div><p>En vez de abrir Gmail todos los días para copiar pedidos de clientes a una planilla de Excel, una automatización lo hace sola: cuando llega un email con un pedido, extrae los datos y los mete en la planilla automáticamente.</p></div>
+  </div>
+  <div class="card">
+    <div class="card-header"><div class="card-icon io">🧠</div><div><div class="card-title">¿Para qué sirve la IA en esto?</div><div class="card-subtitle">Tu socio de pensamiento</div></div></div>
+    <div class="card-body">La IA (como Claude, ChatGPT) no automatiza por sí sola, pero es <span class="hl2">increíblemente útil</span> para ayudarte a pensar el problema, encontrar la solución y escribir el código o las instrucciones que necesitás. Es como tener un consultor experto disponible 24/7.</div>
+  </div>
+  <div class="card">
+    <div class="card-header"><div class="card-icon ib">🗺️</div><div><div class="card-title">El proceso completo</div><div class="card-subtitle">Lo que vas a aprender en esta guía</div></div></div>
+    <div class="card-body">
+      <ul class="chk">
+        <li>Cómo describir tu problema a una IA para que te ayude a resolverlo</li>
+        <li>Qué preguntas hacerle para diseñar la solución juntos</li>
+        <li>Qué herramientas existen según tu caso</li>
+        <li>Cómo usar n8n para conectar aplicaciones sin código</li>
+        <li>Ejemplos reales de flujos de automatización</li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<!-- DEBATIR -->
+<div id="debatir" class="section">
+  <h2>Cómo debatir el problema con IA</h2>
+  <p class="section-desc">Este es el paso más importante. Antes de buscar herramientas, necesitás entender tu problema en profundidad. La IA es tu mejor aliada para eso.</p>
+
+  <div class="step">
+    <div class="step-num">1</div>
+    <div class="step-content">
+      <h3>Describí el problema en crudo, sin filtro</h3>
+      <p>No intentes ser técnico. Contá exactamente qué hacés hoy, paso a paso, como si le explicaras a alguien que no sabe nada de tu trabajo.</p>
+      <div class="prompt">Tengo un negocio de ropa. Cada vez que alguien me escribe por Instagram preguntando por un producto, tengo que ver si hay stock en mi planilla de Excel, responder manualmente el precio y disponibilidad, y si confirman, anotarlo en otra planilla. Esto me lleva 2 horas por día y cometo errores. ¿Me podés ayudar a automatizar esto?</div>
+    </div>
+  </div>
+
+  <div class="step">
+    <div class="step-num">2</div>
+    <div class="step-content">
+      <h3>Dejá que la IA te haga preguntas</h3>
+      <p>Una buena IA va a querer entender más antes de proponer soluciones. Si no lo hace, pedíselo explícitamente.</p>
+      <div class="prompt">Antes de darme soluciones, haceme todas las preguntas que necesitás para entender bien el problema. Quiero que diseñemos la solución juntos.</div>
+      <div class="ex or" style="margin-top:.75rem"><div class="lbl">Preguntas típicas que va a hacer la IA</div><p>¿Cuántos mensajes recibís por día? ¿Tu planilla está en Google Sheets o en tu PC? ¿Querés responder automáticamente o solo que te avise? ¿Tenés empleados? ¿Cuánto querés gastar en herramientas?</p></div>
+    </div>
+  </div>
+
+  <div class="step">
+    <div class="step-num">3</div>
+    <div class="step-content">
+      <h3>Pedí que mapee el proceso actual</h3>
+      <p>Antes de hablar de soluciones, pedile a la IA que describa tu proceso actual paso a paso. Así detectan juntos los cuellos de botella.</p>
+      <div class="prompt">Basándote en lo que te conté, escribí un listado de todos los pasos que hago hoy manualmente, en orden. Quiero ver si me falta explicarte algo.</div>
+    </div>
+  </div>
+
+  <div class="step">
+    <div class="step-num">4</div>
+    <div class="step-content">
+      <h3>Pedí opciones, no una sola solución</h3>
+      <p>Siempre existirán varias formas de resolver el mismo problema. Pedí que te las expliquen con pros y contras, en términos de costo y complejidad.</p>
+      <div class="prompt">Dame 3 formas de resolver esto: una opción simple (aunque sea incompleta), una intermedia y una completa. Explicame el costo aproximado y qué tan difícil es implementar cada una.</div>
+    </div>
+  </div>
+
+  <div class="step">
+    <div class="step-num">5</div>
+    <div class="step-content">
+      <h3>Validá con ejemplos concretos</h3>
+      <p>No te quedes con descripciones abstractas. Pedí que te muestren exactamente cómo funcionaría con datos de tu negocio.</p>
+      <div class="prompt">Mostrándome un ejemplo concreto: si llega un mensaje "Hola, ¿tienen la remera azul talle M?", ¿qué haría exactamente la automatización que propones?</div>
+    </div>
+  </div>
+
+  <hr class="divider">
+  <div class="card">
+    <div class="card-header"><div class="card-icon ig">⚠️</div><div><div class="card-title">Errores comunes al hablar con la IA</div></div></div>
+    <div class="card-body">
+      <ul class="chk">
+        <li><strong>Ser demasiado vago:</strong> "Quiero automatizar mi negocio" no da contexto suficiente. Sé específico.</li>
+        <li><strong>Aceptar la primera solución:</strong> Siempre preguntá si hay alternativas más simples o baratas.</li>
+        <li><strong>No mencionar el presupuesto:</strong> Muchas herramientas cuestan dinero. Decí desde el principio si tenés un límite.</li>
+        <li><strong>Ignorar los errores:</strong> Toda automatización puede fallar. Preguntale a la IA cómo manejar esos casos.</li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<!-- HERRAMIENTAS -->
+<div id="herramientas" class="section">
+  <h2>Qué herramientas usar</h2>
+  <p class="section-desc">Según el tipo de problema, hay distintas categorías. No necesitás aprender todas: elegís la que se adapta a tu caso.</p>
+
+  <div class="sec-label">🤖 IA para pensar y escribir</div>
+  <div class="tool-grid">
+    <div class="tool-card"><div class="tool-name">Claude</div><div class="tool-type">IA conversacional</div><div class="tool-desc">Excelente para entender tu problema, diseñar soluciones y escribir código. Muy bueno con tareas complejas.</div></div>
+    <div class="tool-card"><div class="tool-name">ChatGPT</div><div class="tool-type">IA conversacional</div><div class="tool-desc">Similar a Claude. Muy popular. Tiene plugins y acceso a internet. Buena opción para empezar.</div></div>
+    <div class="tool-card"><div class="tool-name">Gemini</div><div class="tool-type">IA de Google</div><div class="tool-desc">Se integra bien con Gmail, Docs y Sheets. Útil si trabajás mucho en el ecosistema Google.</div></div>
+  </div>
+
+  <hr class="divider">
+  <div class="sec-label">⚡ Automatización sin código (no-code)</div>
+  <div class="tool-grid">
+    <div class="tool-card" style="border-color:rgba(232,255,71,.3)"><div class="tool-name">n8n</div><div class="tool-type">Open source</div><div class="tool-desc">El más poderoso y flexible. Gratuito si lo instalás vos. Perfecto para automatizaciones complejas. <span class="hl">★ Recomendado</span></div></div>
+    <div class="tool-card"><div class="tool-name">Zapier</div><div class="tool-type">Automatización en la nube</div><div class="tool-desc">El más fácil de usar. Miles de integraciones. Ideal para empezar. Plan gratuito disponible.</div></div>
+    <div class="tool-card"><div class="tool-name">Make</div><div class="tool-type">Automatización visual</div><div class="tool-desc">Más flexible que Zapier. Buen balance entre facilidad y poder. Plan gratuito generoso.</div></div>
+    <div class="tool-card"><div class="tool-name">Power Automate</div><div class="tool-type">Microsoft</div><div class="tool-desc">Ideal si usás Office 365. Se integra nativamente con Excel, Outlook y Teams.</div></div>
+  </div>
+
+  <hr class="divider">
+  <div class="sec-label">📊 Bases de datos simples</div>
+  <div class="tool-grid">
+    <div class="tool-card"><div class="tool-name">Airtable</div><div class="tool-type">Base de datos visual</div><div class="tool-desc">Como Excel pero mucho más potente. Excelente para conectar con automatizaciones.</div></div>
+    <div class="tool-card"><div class="tool-name">Google Sheets</div><div class="tool-type">Planilla en la nube</div><div class="tool-desc">Ya lo conocés, es gratis y se integra con casi todo. Muchas automatizaciones empiezan acá.</div></div>
+    <div class="tool-card"><div class="tool-name">Notion</div><div class="tool-type">Workspace todo en uno</div><div class="tool-desc">Notas, bases de datos, proyectos. Se puede automatizar con Zapier o n8n.</div></div>
+  </div>
+
+  <hr class="divider">
+  <div class="card">
+    <div class="card-header"><div class="card-icon iy">🎯</div><div><div class="card-title">¿Cuál elegir?</div></div></div>
+    <div class="card-body">
+      <div class="ex"><div class="lbl">Si sos principiante total</div><p>→ <strong>Zapier o Make</strong>. Son visuales, tienen tutoriales y el soporte es muy bueno. Empezá con el plan gratuito.</p></div>
+      <div class="ex or"><div class="lbl">Si querés más control y no te importa aprender un poco</div><p>→ <strong>n8n</strong>. Gratis, poderoso, y la IA te puede guiar paso a paso para configurarlo.</p></div>
+      <div class="ex bl"><div class="lbl">Si todo tu trabajo es en Office 365</div><p>→ <strong>Power Automate</strong>. Ya lo tenés incluido en tu suscripción.</p></div>
+    </div>
+  </div>
+</div>
+
+<!-- N8N -->
+<div id="n8n" class="section">
+  <h2>n8n: el corazón de la automatización</h2>
+  <p class="section-desc">n8n es una herramienta open-source para conectar aplicaciones y automatizar flujos. Pensalo como un tablero donde conectás piezas: "cuando pase X, hacé Y".</p>
+
+  <div class="card">
+    <div class="card-header"><div class="card-icon iy">🔧</div><div><div class="card-title">¿Cómo funciona n8n?</div><div class="card-subtitle">La lógica básica</div></div></div>
+    <div class="card-body">n8n trabaja con <span class="hl">nodos</span>: cada nodo es una acción o una conexión con una app. Los nodos se conectan formando un flujo. Siempre hay un <span class="hl2">trigger</span> (algo que dispara el flujo) y luego una serie de <span class="hl3">acciones</span>.</div>
+    <div class="ex"><div class="lbl">Anatomía de un flujo n8n</div><p><strong>TRIGGER:</strong> Llega un email → <strong>ACCIÓN 1:</strong> Extraer datos → <strong>ACCIÓN 2:</strong> Guardar en Google Sheets → <strong>ACCIÓN 3:</strong> Notificar por Slack</p></div>
+  </div>
+
+  <hr class="divider">
+  <div class="sec-label">Tipos de Triggers (disparadores)</div>
+
+  <div class="card">
+    <div class="card-header"><div class="card-icon iy">⏰</div><div><div class="card-title">Trigger por tiempo (Schedule)</div><div class="card-subtitle">Se ejecuta en horarios definidos</div></div></div>
+    <div class="card-body">El flujo arranca automáticamente cada cierto tiempo, sin que nadie lo active.</div>
+    <div class="ex"><div class="lbl">Ejemplos</div><p>• Todos los lunes a las 9am: extraer ventas de la semana y enviar resumen por email<br>• Cada hora: revisar si hay nuevas respuestas en un formulario de Google<br>• Una vez al día: hacer backup de archivos importantes a Google Drive</p></div>
+  </div>
+
+  <div class="card">
+    <div class="card-header"><div class="card-icon io">📬</div><div><div class="card-title">Trigger por evento (Webhook)</div><div class="card-subtitle">Se ejecuta cuando pasa algo en otra app</div></div></div>
+    <div class="card-body">El flujo arranca cuando una aplicación le avisa a n8n que ocurrió algo.</div>
+    <div class="ex or"><div class="lbl">Ejemplos</div><p>• Alguien completa un formulario de Typeform → arranca el flujo<br>• Llega un pago en Stripe → arranca el flujo<br>• Alguien llena un formulario en tu web → arranca el flujo</p></div>
+  </div>
+
+  <div class="card">
+    <div class="card-header"><div class="card-icon ib">✋</div><div><div class="card-title">Trigger manual</div><div class="card-subtitle">Vos lo activás cuando querés</div></div></div>
+    <div class="card-body">Útil para procesos a demanda, como limpiar datos o generar un reporte especial en cualquier momento.</div>
+  </div>
+
+  <hr class="divider">
+  <div class="sec-label">Nodos más útiles</div>
+
+  <div class="card">
+    <div class="card-header"><div class="card-icon ig">🔀</div><div><div class="card-title">IF / Switch (Condiciones)</div><div class="card-subtitle">Tomá decisiones dentro del flujo</div></div></div>
+    <div class="card-body">Permite que el flujo tome caminos distintos según una condición.</div>
+    <div class="ex"><div class="lbl">Ejemplo</div><p>Si el pedido es mayor a $10.000 → enviar a revisión manual. Si es menor → procesar automáticamente.</p></div>
+  </div>
+
+  <div class="card">
+    <div class="card-header"><div class="card-icon ip">🤖</div><div><div class="card-title">Nodo de IA (OpenAI, Claude)</div><div class="card-subtitle">Metele inteligencia a tu flujo</div></div></div>
+    <div class="card-body">Podés usar IA dentro de un flujo n8n para procesar texto, clasificar emails, generar respuestas o resumir documentos.</div>
+    <div class="ex or"><div class="lbl">Ejemplo poderoso</div><p>Email de cliente llega → IA lo lee y clasifica como "reclamo", "consulta" o "elogio" → según la categoría, lo reenvía al área correcta con un resumen ya generado.</p></div>
+  </div>
+
+  <hr class="divider">
+  <div class="card">
+    <div class="card-header"><div class="card-icon iy">💰</div><div><div class="card-title">¿Cuánto cuesta n8n?</div></div></div>
+    <div class="card-body">
+      <ul class="chk">
+        <li><strong>Self-hosted:</strong> Completamente GRATIS. Instalás en tu propio servidor. La IA te puede guiar en el setup.</li>
+        <li><strong>n8n Cloud (plan gratuito):</strong> 5 flujos activos. Suficiente para empezar y probar.</li>
+        <li><strong>n8n Cloud (pago):</strong> Desde ~$20/mes para más flujos y ejecuciones ilimitadas.</li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<!-- FLUJOS REALES -->
+<div id="flujos" class="section">
+  <h2>Flujos reales de automatización</h2>
+  <p class="section-desc">Ejemplos concretos que podés copiar y adaptar. Cada uno incluye el flujo visual y el prompt para pedirle a la IA que te ayude a armarlo.</p>
+
+  <div class="card" style="margin-bottom:1.2rem">
+    <div class="card-header"><div class="card-icon io">📧</div><div><div class="card-title">Flujo 1: Clasificación automática de emails</div><div class="card-subtitle">Ideal para negocios que reciben muchos emails de clientes</div></div></div>
+    <div class="card-body">
+      <div class="flow-row">
+        <div class="fn tr">📬 Nuevo email en Gmail</div><div class="fa">→</div>
+        <div class="fn ac">🤖 IA clasifica</div><div class="fa">→</div>
+        <div class="fn ac">🔀 IF: categoría?</div><div class="fa">→</div>
+        <div class="fn ou">📤 Carpeta + Slack</div>
+      </div>
+      <div class="ex"><div class="lbl">Qué hace</div><p>Cada email que entra a Gmail es leído por IA. La clasifica (reclamo / consulta / urgente / spam). Según la categoría, se mueve a la carpeta correcta y manda una notificación al canal de Slack correspondiente.</p></div>
+      <div class="prompt">Ayudame a armar un flujo en n8n que: 1) se active cuando llega un email a Gmail, 2) le mande el contenido a Claude para que lo clasifique como "reclamo", "consulta de producto" o "urgente", 3) según la categoría, agregue una etiqueta en Gmail y mande un mensaje al canal de Slack correspondiente. ¿Podés guiarme paso a paso?</div>
+    </div>
+  </div>
+
+  <div class="card" style="margin-bottom:1.2rem">
+    <div class="card-header"><div class="card-icon ib">📝</div><div><div class="card-title">Flujo 2: Formulario → CRM → Email de bienvenida</div><div class="card-subtitle">Ideal para captura de leads y onboarding</div></div></div>
+    <div class="card-body">
+      <div class="flow-row">
+        <div class="fn tr">📋 Typeform</div><div class="fa">→</div>
+        <div class="fn ac">📊 Google Sheets</div><div class="fa">→</div>
+        <div class="fn ac">✉️ Email personalizado</div><div class="fa">→</div>
+        <div class="fn ou">💬 Notificar ventas</div>
+      </div>
+      <div class="ex or"><div class="lbl">Qué hace</div><p>Alguien completa tu formulario → sus datos se guardan en Google Sheets → le llega un email con su nombre ("Hola Juan, gracias por contactarnos...") → tu equipo de ventas recibe una notificación en Slack con el resumen del lead.</p></div>
+    </div>
+  </div>
+
+  <div class="card" style="margin-bottom:1.2rem">
+    <div class="card-header"><div class="card-icon ig">📊</div><div><div class="card-title">Flujo 3: Reporte semanal automático</div><div class="card-subtitle">Ideal para dueños de negocio que quieren un resumen sin hacer nada</div></div></div>
+    <div class="card-body">
+      <div class="flow-row">
+        <div class="fn tr">⏰ Lunes 9am</div><div class="fa">→</div>
+        <div class="fn ac">📊 Leer Sheets</div><div class="fa">→</div>
+        <div class="fn ac">🤖 IA genera resumen</div><div class="fa">→</div>
+        <div class="fn ou">📧 Email al dueño</div>
+      </div>
+      <div class="ex bl"><div class="lbl">Qué hace</div><p>Todos los lunes a las 9am, agarra los datos de ventas de la semana anterior desde Google Sheets, se los manda a la IA para que genere un resumen ejecutivo en texto ("Esta semana vendiste X, el producto más vendido fue Y...") y te lo manda por email. Sin que hagas nada.</p></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header"><div class="card-icon ip">🛒</div><div><div class="card-title">Flujo 4: Alerta de stock bajo</div><div class="card-subtitle">Ideal para negocios con inventario en planilla</div></div></div>
+    <div class="card-body">
+      <div class="flow-row">
+        <div class="fn tr">⏰ Cada día 8am</div><div class="fa">→</div>
+        <div class="fn ac">📊 Leer inventario</div><div class="fa">→</div>
+        <div class="fn ac">🔀 IF: stock &lt; 5?</div><div class="fa">→</div>
+        <div class="fn ou">📱 Alerta WhatsApp</div>
+      </div>
+      <div class="ex"><div class="lbl">Qué hace</div><p>Todos los días revisa tu planilla de inventario. Si algún producto tiene menos de 5 unidades, te manda una alerta con el nombre del producto y el stock actual. Nunca más te quedás sin stock sin saberlo.</p></div>
+    </div>
+  </div>
+</div>
+
+<!-- PRIMEROS PASOS -->
+<div id="pasos" class="section">
+  <h2>Tus primeros pasos reales</h2>
+  <p class="section-desc">Un plan concreto para que arranques esta semana, no "algún día".</p>
+
+  <div class="step">
+    <div class="step-num">1</div>
+    <div class="step-content">
+      <h3>Identificá UNA tarea repetitiva</h3>
+      <p>Solo una. No intentes automatizar todo. Elegí algo que hagas todos los días o semanas que te canse. Escribila en papel.</p>
+      <div class="ex"><div class="lbl">Buenas primeras tareas</div><p>• Copiar datos de emails a una planilla<br>• Responder siempre los mismos emails con la misma info<br>• Hacer un reporte semanal de ventas<br>• Publicar el mismo contenido en varias redes sociales</p></div>
+    </div>
+  </div>
+
+  <div class="step">
+    <div class="step-num">2</div>
+    <div class="step-content">
+      <h3>Abrí Claude o ChatGPT y describí el problema</h3>
+      <p>Usá el framework que aprendiste: describí el proceso actual, pedí que te haga preguntas, y lleguen juntos a una solución.</p>
+      <div class="prompt">Hola, quiero automatizar algo de mi trabajo. Nunca usé herramientas de automatización. Voy a describir lo que hago hoy y quiero que me hagas preguntas para entender bien el problema antes de proponer soluciones. [Describí tu proceso acá]</div>
+    </div>
+  </div>
+
+  <div class="step">
+    <div class="step-num">3</div>
+    <div class="step-content">
+      <h3>Creá una cuenta en Zapier o n8n Cloud</h3>
+      <p>Ambas tienen plan gratuito. Si la IA recomienda n8n, entrá a <span class="hl">n8n.io</span>. Si recomienda Zapier, entrá a <span class="hl">zapier.com</span>. Ambas tienen onboarding guiado.</p>
+    </div>
+  </div>
+
+  <div class="step">
+    <div class="step-num">4</div>
+    <div class="step-content">
+      <h3>Pedile a la IA que te guíe paso a paso</h3>
+      <p>No intentes aprender la herramienta sola. Decile exactamente qué tool elegiste y pedile instrucciones específicas.</p>
+      <div class="prompt">Decidí usar n8n Cloud para automatizar [tu proceso]. Nunca lo usé. ¿Podés guiarme paso a paso para armar el flujo? Decime exactamente qué botones apretar y qué configurar en cada nodo.</div>
+    </div>
+  </div>
+
+  <div class="step">
+    <div class="step-num">5</div>
+    <div class="step-content">
+      <h3>Probá con datos reales y ajustá</h3>
+      <p>La primera versión casi nunca funciona perfecto. Eso es normal. Cuando algo falla, copiá el error y mandáselo a la IA.</p>
+      <div class="prompt">Mi flujo en n8n no está funcionando. Me da este error: [pegá el error exacto]. Mi flujo hace [describí qué hace]. ¿Qué puede estar fallando y cómo lo soluciono?</div>
+    </div>
+  </div>
+
+  <hr class="divider">
+  <div class="card">
+    <div class="card-icon iy" style="margin-bottom:.8rem;width:40px;height:40px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:1.2rem">🎯</div>
+    <div class="card-title" style="font-family:'Syne',sans-serif;font-size:1.05rem;margin-bottom:.4rem">La mentalidad correcta</div>
+    <div class="card-body">Automatizar no es un proyecto de una vez. Es un hábito. Cada vez que te encontrás haciendo algo repetitivo, preguntate: <span class="hl">"¿Podría automatizar esto?"</span>. Y si no sabés cómo, preguntale a la IA. Con el tiempo, vas a construir un sistema que trabaje por vos mientras te concentrás en lo que realmente importa.</div>
+    <div class="pills">
+      <div class="pill">Empezá simple</div>
+      <div class="pill">Un flujo a la vez</div>
+      <div class="pill">La IA es tu guía</div>
+      <div class="pill">Los errores son normales</div>
+      <div class="pill">Iterá y mejorá</div>
+    </div>
+  </div>
+</div>
+
+<script>
+  function show(id, btn) {
+    document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+    document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+    btn.classList.add('active');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+</script>
+</body>
+</html>
